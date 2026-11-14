@@ -15,6 +15,10 @@
         modules = [
           self.homeModules.theme
           self.homeModules.matt
+          self.homeModules.niri
+          {
+            age.secrets.llamacpp-url.file = ../../../../secrets/llamacpp-url.age;
+          }
         ];
       };
 
@@ -94,6 +98,8 @@
       services.thermald.enable = true;
       services.system76-scheduler.enable = true;
 
+      programs.niri.enable = true;
+      services.displayManager.defaultSession = "cosmic";
       services.displayManager.cosmic-greeter.enable = true;
       services.desktopManager.cosmic.xwayland.enable = true;
       services.desktopManager.cosmic.enable = true;
@@ -106,6 +112,18 @@
       services.libinput.enable = true;
 
       services.fprintd.enable = true;
+
+      users.groups.homelab-admin = { };
+      users.users.homelab-admin = {
+        isNormalUser = true;
+        linger = true;
+        home = "/home/homelab-admin";
+        homeMode = "0700";
+        shell = pkgs.bashInteractive;
+        group = "homelab-admin";
+        extraGroups = [ ];
+        packages = [ pkgs.direnv ];
+      };
 
       users.users.matt = {
         isNormalUser = true;

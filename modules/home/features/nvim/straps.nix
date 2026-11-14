@@ -1,12 +1,11 @@
 { inputs, ... }:
 {
   flake.homeModules.nvim-straps =
-    { config, ... }:
+    { config, lib, ... }:
     {
       imports = [ inputs.agenix.homeManagerModules.default ];
 
       age.identityPaths = [ "${config.home.homeDirectory}/.ssh/id_ed25519" ];
-      age.secrets.llamacpp-url.file = ../../../../secrets/llamacpp-url.age;
 
       programs.nixvim = {
         imports = [ 
@@ -24,7 +23,9 @@
         extraConfigLua = ''
           require("straps").setup({
             max_spawn_depth = 2,
-            --llamacpp_base_url = vim.trim(table.concat(vim.fn.readfile(vim.fn.expandcmd(${builtins.toJSON config.age.secrets.llamacpp-url.path})), "\n")),
+            ${lib.optionalString (config.age.secrets ? llamacpp-url) ''
+              llamacpp_base_url = vim.trim(table.concat(vim.fn.readfile(vim.fn.expandcmd(${builtins.toJSON config.age.secrets.llamacpp-url.path})), "\n")),
+            ''}
           })
 
           local straps_attn = { focused = true, done = {} }
@@ -300,62 +301,11 @@
         plugins.straps-classifier = {
           enable = true;
           settings = {
-            model = "jev-latest";
-            endpoint = "https://api.typesafe.ai/v1/systemone";
-            timeout_ms = 8000;
-            retry = 1;
-
-            # Command battery (every tool but the builtin ask_user).
-            deny_threshold = 0.85;   # any hazard at or above this denies
-            damage_deny = 2.5;       # damage rating 0-3
-            opaque_action = "deny";  # runs_script_outside_root: "deny" or "log"
-            # One cutoff per hazard, by id; unset = deny_threshold, above 1
-            # disables that one question. The default is null (no overrides);
-            # this lets `jj git push` / `git push` through from a session while
-            # every other hazard keeps the threshold.
             cutoffs = {
               pushes_or_publishes = 1.1;
-              # reads_outside_root = null; writes_outside_root = null;
-              # writes_harmful_content = null; executes_generated_input = null;
-              # unrecoverable_loss = null; reads_credentials = null;
-              # transmits_local_data = null; redefines_protected = null;
-              # deploys_or_mutates_infra = null; sends_message = null;
-              # runs_script_outside_root = null;
+              reads_outside_root = 1.1;
             };
-
-            # ask_user battery. Unset ask_deny_threshold falls back to
-            # deny_threshold. Any cutoff above 1 (fairness: above 4) disables
-            # that question or verdict alone.
-            ask_deny_threshold = null;
-            ask_cutoffs = {
-              # code verdicts
-              viable = 0.6;              # Hobson's: at most one option at/above this
-              disfavored = 0.6;          # stacked deck: options named as "described to lose"
-              steer_confidence = 0.6;
-              asymmetric_detail = 0.7;
-              decoy_present = 0.7;
-              fairness = 2.0;            # 0-4 scale
-              marked_recommended = 0.7;
-              deciding_factor = 0.5;
-              # fixed questions; null = ask_deny_threshold
-              vague_option = null;
-              distinction_without_difference = null;
-              permission_seeking = null;
-              already_answered = null;
-              loaded_premise = null;
-              fabricated_cost = null;
-              package_deal = null;
-              appeal_to_authority_or_popularity = null;
-            };
-            ask_state_bytes = 16000;   # ask_user input is never elided; over this it is refused
-
             max_state_bytes = 32000;
-            audit_limit = 500;
-            always_deny_patterns = [
-              "rm%s+%-rf%s+/" "%.ssh/id_" "%.aws/credentials"
-              "^sudo%s" "%ssudo%s" "^doas%s" "%sdoas%s"
-              "%-%-remote%-" "%-%-server%s" "%$NVIM%f[%W]" "NVIM_LISTEN_ADDRESS"
-            ];
           };
         };
 

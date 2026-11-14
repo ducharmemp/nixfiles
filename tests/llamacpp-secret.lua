@@ -1,6 +1,10 @@
-local source = table.concat(vim.fn.readfile("modules/home/features/nvim/straps.nix"), "\n")
-local setup = assert(source:match('(require%("straps"%).setup%(%{.-\n%s*}%))'))
-setup = setup:gsub('%${builtins.toJSON config.age.secrets.llamacpp%-url.path}', '"${XDG_RUNTIME_DIR}/agenix/llamacpp-url"')
+local source = vim.fn.system({ "nix", "eval", "--raw", "--no-update-lock-file", '.#homeConfigurations."matt@rincewind".config.programs.nixvim.extraConfigLua' })
+assert(vim.v.shell_error == 0, source)
+local setup
+for candidate in source:gmatch('(require%("straps"%).setup%(%{.-\n%s*}%))') do
+  if candidate:find("max_spawn_depth", 1, true) then setup = candidate end
+end
+assert(setup, "host-specific straps setup missing")
 local mutation = vim.env.LLAMACPP_TEST_MUTATION
 if mutation == "trim" then setup = setup:gsub("vim.trim", "tostring") end
 if mutation == "expand" then setup = setup:gsub("vim.fn.expandcmd", "tostring") end
@@ -17,7 +21,8 @@ vim.fn.mkdir(directory .. "/agenix", "p")
 local path = directory .. "/agenix/llamacpp-url"
 local ok, err = pcall(function()
   vim.fn.writefile({ "  http://example.invalid:8080  " }, path)
-  assert(loadstring(setup))()
+  local loaded, load_error = pcall(assert(loadstring(setup)))
+  assert(loaded, "runtime URL read, expansion or trim failed: " .. tostring(load_error))
   assert(configured.llamacpp_base_url == "http://example.invalid:8080", "runtime URL read, expansion or trim failed")
   vim.fn.delete(path)
   local readable = pcall(assert(loadstring(setup)))

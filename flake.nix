@@ -36,6 +36,9 @@
     ghostty.url = "github:ghostty-org/ghostty";
     ghostty.inputs.nixpkgs.follows = "nixpkgs";
 
+    dms.url = "github:duxlabs-dev/dux-shell/stable";
+    dms.inputs.nixpkgs.follows = "unstable";
+
     expert.url = "github:elixir-lang/expert";
     ponies-nix.url = "github:ducharmemp/ponies-nix";
 
