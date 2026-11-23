@@ -47,25 +47,9 @@
 
     catppuccin.url = "github:catppuccin/nix/release-26.05";
 
-    # Private repo, so ssh instead of the github: fetcher.
-    straps.url = "git+ssh://git@github.com/ducharmemp/straps";
-    straps.inputs.nixpkgs.follows = "unstable";
-    straps-classifier.url = "git+ssh://git@github.com/ducharmemp/straps-classifier";
-    straps-classifier.inputs.nixpkgs.follows = "unstable";
-    straps-divergent.url = "git+ssh://git@github.com/ducharmemp/straps-divergent";
-    straps-divergent.inputs.nixpkgs.follows = "unstable";
-    straps-renamer.url = "git+ssh://git@github.com/ducharmemp/straps-renamer";
-    straps-renamer.inputs.nixpkgs.follows = "unstable";
-    straps-exoskeleton.url = "git+ssh://git@github.com/ducharmemp/straps-exoskeleton";
-    straps-exoskeleton.inputs.nixpkgs.follows = "unstable";
-    straps-chartifier.url = "git+ssh://git@github.com/ducharmemp/straps-chartifier";
-    straps-chartifier.inputs.nixpkgs.follows = "unstable";
-    straps-buff.url = "git+ssh://git@github.com/ducharmemp/straps-buff";
-    straps-buff.inputs.nixpkgs.follows = "unstable";
-    straps-kagi.url = "git+ssh://git@github.com/ducharmemp/straps-kagi";
-    straps-kagi.inputs.nixpkgs.follows = "unstable";
-    buff.url = "git+ssh://git@github.com/ducharmemp/buff.nvim";
-    buff.inputs.nixpkgs.follows = "unstable";
+    straps-suite.url = "github:ducharmemp/straps-suite";
+    straps-suite.inputs.nixpkgs.follows = "unstable";
+    straps-suite.inputs.nixvim.follows = "nixvim";
 
     open-floorplan.url = "git+ssh://git@github.com/ducharmemp/open-floorplan.nvim";
     open-floorplan.inputs.nixpkgs.follows = "unstable";
