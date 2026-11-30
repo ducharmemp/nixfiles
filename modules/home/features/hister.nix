@@ -4,6 +4,6 @@
     _:
     {
       imports = [ inputs.hister.homeModules.hister ];
-      services.hister.enable = true;
+      services.hister.enable = false;
     };
 }
